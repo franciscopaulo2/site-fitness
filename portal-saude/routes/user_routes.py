@@ -11,6 +11,19 @@ from utils.decorators import login_required
 user_bp = Blueprint("user", __name__)
 
 
+def _validar_imagem(foto, ext):
+    """Valida extensão e assinatura básica dos formatos de imagem permitidos."""
+    assinatura = foto.read(16)
+    foto.stream.seek(0)
+    if ext in ("jpg", "jpeg") and assinatura.startswith(b"\xff\xd8\xff"):
+        return True
+    if ext == "png" and assinatura.startswith(b"\x89PNG\r\n\x1a\n"):
+        return True
+    if ext == "webp" and assinatura.startswith(b"RIFF") and assinatura[8:12] == b"WEBP":
+        return True
+    return False
+
+
 def _usuario():
     u = auth_service.buscar_por_id(session["user_id"])
     ativo = u.get("ativo", not u.get("excluido", True)) if u else False
@@ -59,14 +72,17 @@ def novo_historico():
     if ext not in settings.ALLOWED_EXTENSIONS:
         flash("Formato inválido. Use .jpg, .jpeg, .png ou .webp.", "erro")
         return redirect(url_for("user.dashboard"))
+    if not _validar_imagem(foto, ext):
+        flash("O arquivo enviado não é uma imagem válida.", "erro")
+        return redirect(url_for("user.dashboard"))
 
     # 1) id único do registro  2) pasta do usuário  3) salva como <historico_id>.<ext>
     user_id = u["user_id"]
     historico_id = tracking.novo_historico_id(user_id)
     pasta_usuario = os.path.join(settings.UPLOAD_BASE_DIR, user_id)
-    os.makedirs(pasta_usuario, exist_ok=True)  # cria a subpasta do usuário se ainda não existir
-    foto.save(os.path.join(pasta_usuario, f"{historico_id}.{ext}"))
-    # 4) caminho relativo a static/ gravado no documento
+    os.makedirs(pasta_usuario, exist_ok=True)
+    caminho_fisico = os.path.join(pasta_usuario, f"{historico_id}.{ext}")
+    foto.save(caminho_fisico)
     url_relativa = f"{settings.UPLOAD_URL_PREFIX}/{user_id}/{historico_id}.{ext}"
 
     analise = saude.analisar(peso, u["altura"], u["idade"], u["sexo"])

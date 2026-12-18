@@ -17,7 +17,10 @@ def _agora():
 
 
 def novo_historico_id(user_id):
-    return f"hist_{user_id}_{datetime.now().strftime('%Y%m%d%H%M%S')}"
+    """Gera um identificador único e seguro para cada medição."""
+    slug = "".join(c if c.isalnum() or c in "-_" else "_" for c in user_id)
+    momento = datetime.now().strftime("%Y%m%d%H%M%S")
+    return f"hist_{slug}_{momento}_{uuid.uuid4().hex[:8]}"
 
 
 def salvar_medida(registro):
