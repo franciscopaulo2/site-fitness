@@ -11,4 +11,11 @@ UPLOAD_URL_PREFIX = "uploads/evolucao"  # caminho relativo a static/
 ALLOWED_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
 MAX_CONTENT_LENGTH = 8 * 1024 * 1024  # 8 MB por requisição
 ADMIN_EMAIL = (os.getenv("ADMIN_EMAIL") or "").strip().lower()
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD", "")
+ADMIN_NAME = os.getenv("ADMIN_NAME", "Francisco Paulo").strip() or "Francisco Paulo"
+ADDITIONAL_ADMIN_EMAILS = [
+    email.strip().lower()
+    for email in (os.getenv("ADDITIONAL_ADMIN_EMAILS") or "").split(",")
+    if email.strip()
+]
 PERIODICIDADES = ["diario", "semanal", "quinzenal", "mensal"]

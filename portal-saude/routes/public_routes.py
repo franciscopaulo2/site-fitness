@@ -4,7 +4,7 @@ from services import saude_service as saude
 
 public_bp = Blueprint("public", __name__)
 
-EQUIPE = ["Aluno Um", "Aluno Dois", "Aluno Três"]
+EQUIPE = ["Francisco Paulo", "José Wallison"]
 
 
 @public_bp.get("/")

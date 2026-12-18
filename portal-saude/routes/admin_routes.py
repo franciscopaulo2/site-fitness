@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, flash, redirect, render_template, session, url_for
+from flask import Blueprint, abort, flash, redirect, render_template, request, session, url_for
 
 from services import auth_service, tracking_service as tracking
 from utils.decorators import admin_required
@@ -35,7 +35,12 @@ def _alvo(user_id):
 def alternar_role(user_id):
     u = _alvo(user_id)
     if u:
-        auth_service.atualizar(user_id, role="user" if u["role"] == "admin" else "admin")
+        novo_admin = u.get("role", "user") != "admin"
+        auth_service.atualizar(
+            user_id,
+            role="admin" if novo_admin else "user",
+            funcao="admin" if novo_admin else "comum",
+        )
     return redirect(url_for("admin.dashboard"))
 
 
@@ -44,5 +49,31 @@ def alternar_role(user_id):
 def alternar_ativo(user_id):
     u = _alvo(user_id)
     if u:
-        auth_service.atualizar(user_id, ativo=not u["ativo"])
+        novo_ativo = not u.get("ativo", not u.get("excluido", False))
+        auth_service.atualizar(user_id, ativo=novo_ativo, excluido=not novo_ativo)
     return redirect(url_for("admin.dashboard"))
+
+
+@admin_bp.route("/usuario/<user_id>/editar", methods=["GET", "POST"])
+@admin_required
+def editar_usuario(user_id):
+    u = _alvo(user_id)
+    if not u:
+        return redirect(url_for("admin.dashboard"))
+    if request.method == "POST":
+        nome = request.form.get("nome", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        nova_senha = request.form.get("senha", "")
+        if not nome or "@" not in email:
+            flash("Informe nome e e-mail válidos.", "erro")
+            return redirect(url_for("admin.editar_usuario", user_id=user_id))
+        if nova_senha and len(nova_senha) < 6:
+            flash("A nova senha deve ter ao menos 6 caracteres.", "erro")
+            return redirect(url_for("admin.editar_usuario", user_id=user_id))
+        campos = {"nome": nome, "email": email}
+        if nova_senha:
+            campos["senha"] = nova_senha
+        auth_service.atualizar(user_id, **campos)
+        flash("Usuário atualizado.", "ok")
+        return redirect(url_for("admin.dashboard"))
+    return render_template("editar_usuario.html", alvo=auth_service.publico(u))

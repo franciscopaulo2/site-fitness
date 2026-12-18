@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#1f2937;background:#f3f6f4;min-height:100vh;display:flex;flex-direction:column}
-.topo{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center;padding:.8rem 1.5rem;background:#14532d;color:#fff}
+.topo{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;align-items:center;padding:.8rem 1.5rem;background:#14532d;color:#fff;box-shadow:0 2px 8px #0002}
 .topo nav{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
 .topo a{color:#fff;text-decoration:none}
 .marca{display:flex;align-items:center;gap:.5rem;font-weight:700}

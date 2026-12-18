@@ -4,6 +4,8 @@
 <h1>Meu perfil</h1>
 <form class="card estreito" method="post" action="{{ url_for('user.perfil') }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="avatar">{{ usuario.nome[:1]|upper }}</div>
+  <p class="centro"><span class="badge">{{ 'Administrador' if usuario.role == 'admin' or usuario.funcao == 'admin' else 'Usuário comum' }}</span></p>
   <p class="mudo">{{ usuario.email }}</p>
   <label>Nome <input name="nome" value="{{ usuario.nome }}" required></label>
   <label>Idade <input type="number" name="idade" min="1" max="120" value="{{ usuario.idade }}" required></label>

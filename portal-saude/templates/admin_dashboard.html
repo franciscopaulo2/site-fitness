@@ -14,6 +14,7 @@
   <tbody>{% for u in usuarios %}
   <tr><td>{{ u.nome }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ 'ativo' if u.ativo else 'inativo' }}</td><td>{{ u.data_cadastro[:10] }}</td>
     <td>{% if u.user_id != usuario_sessao.user_id %}
+      <a class="link" href="{{ url_for('admin.editar_usuario', user_id=u.user_id) }}">Editar</a>
       <form method="post" action="{{ url_for('admin.alternar_role', user_id=u.user_id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="link">{{ 'Tornar user' if u.role == 'admin' else 'Tornar admin' }}</button></form>
       <form method="post" action="{{ url_for('admin.alternar_ativo', user_id=u.user_id) }}" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="link">{{ 'Desativar' if u.ativo else 'Ativar' }}</button></form>
     {% else %}<span class="mudo">você</span>{% endif %}</td></tr>

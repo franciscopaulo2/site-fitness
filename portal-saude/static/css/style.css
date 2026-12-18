@@ -1,4 +1,4 @@
-.banner{background:linear-gradient(135deg,#16a34a,#14532d);color:#fff;padding:2.2rem;border-radius:14px;margin-bottom:1.5rem}
+.banner{background:linear-gradient(135deg,#16a34a,#14532d);color:#fff;padding:2.2rem;border-radius:10px;margin-bottom:1.5rem}
 .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem;margin-bottom:1rem}
 .card{background:#fff;border-radius:12px;padding:1.2rem;box-shadow:0 1px 4px #0001;margin-bottom:1rem}
 .estreito{max-width:460px;margin:0 auto 1rem}.centro{text-align:center}.mudo{color:#64748b;font-size:.9rem}

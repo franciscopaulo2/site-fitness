@@ -17,7 +17,7 @@ def admin_required(f):
     def wrapper(*args, **kwargs):
         if not session.get("user_id"):
             abort(401)
-        if session.get("role") != "admin":
+        if session.get("role") != "admin" and session.get("funcao") != "admin":
             abort(403)
         return f(*args, **kwargs)
     return wrapper

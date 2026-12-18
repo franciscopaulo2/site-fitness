@@ -70,7 +70,7 @@ class LocalDB:
             d = self._read()
             fn(d)
             with open(self.path, "w", encoding="utf-8") as f:
-                json.dump(d, f, ensure_ascii=False, indent=1)
+                json.dump(d, f, ensure_ascii=False, indent=4)
 
     def collection(self, nome):
         return _Col(self, nome)

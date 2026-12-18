@@ -30,5 +30,5 @@ def get_db():
     else:
         from config.local_db import LocalDB
 
-        _db = LocalDB(os.path.join(BASE_DIR, "instance", "localdb.json"))
+        _db = LocalDB(os.path.join(BASE_DIR, "data", "database.json"))
     return _db

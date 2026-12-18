@@ -7,6 +7,7 @@ from routes.admin_routes import admin_bp
 from routes.auth_routes import auth_bp
 from routes.public_routes import public_bp
 from routes.user_routes import user_bp
+from services import auth_service
 
 
 def create_app():
@@ -15,6 +16,8 @@ def create_app():
     app.config["MAX_CONTENT_LENGTH"] = settings.MAX_CONTENT_LENGTH
     app.config["SESSION_COOKIE_HTTPONLY"] = True
     app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+
+    auth_service.garantir_administrador()
 
     for bp in (public_bp, auth_bp, user_bp, admin_bp):
         app.register_blueprint(bp)
@@ -34,7 +37,7 @@ def create_app():
             session["csrf_token"] = secrets.token_hex(16)
         return {
             "csrf_token": session["csrf_token"],
-            "usuario_sessao": {k: session.get(k) for k in ("user_id", "nome", "email", "role")}
+            "usuario_sessao": {k: session.get(k) for k in ("user_id", "nome", "email", "role", "funcao")}
             if session.get("user_id") else None,
         }
 
@@ -64,4 +67,4 @@ def create_app():
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=True)

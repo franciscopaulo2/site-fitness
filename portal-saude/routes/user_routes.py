@@ -13,7 +13,8 @@ user_bp = Blueprint("user", __name__)
 
 def _usuario():
     u = auth_service.buscar_por_id(session["user_id"])
-    if not u or u.get("ativo") is not True:
+    ativo = u.get("ativo", not u.get("excluido", True)) if u else False
+    if not u or not ativo or u.get("excluido", False):
         session.clear()
         abort(401)
     return u
@@ -146,7 +147,7 @@ def perfil():
 @user_bp.post("/perfil/desativar")
 @login_required
 def desativar():
-    auth_service.atualizar(session["user_id"], ativo=False)  # soft delete
+    auth_service.atualizar(session["user_id"], ativo=False, excluido=True)  # soft delete
     session.clear()
     flash("Conta desativada.", "ok")
     return redirect(url_for("public.index"))

@@ -1,13 +1,20 @@
 from flask import Blueprint, flash, redirect, render_template, request, session, url_for
 
 from services import auth_service
+from config.settings import ADMIN_EMAIL, ADDITIONAL_ADMIN_EMAILS
 
 auth_bp = Blueprint("auth", __name__)
 
 
 def iniciar_sessao(u):
     session.clear()
-    session.update(user_id=u["user_id"], nome=u["nome"], email=u["email"], role=u["role"])
+    session.update(
+        user_id=u["user_id"],
+        nome=u["nome"],
+        email=u["email"],
+        role=u.get("role", "admin" if u.get("funcao") == "admin" else "user"),
+        funcao=u.get("funcao", "admin" if u.get("role") == "admin" else "comum"),
+    )
 
 
 @auth_bp.route("/login", methods=["GET", "POST"])
@@ -29,6 +36,12 @@ def register():
     if request.method == "POST":
         try:
             nome, email = dados["nome"].strip(), dados["email"].strip()
+            administradores = set(ADDITIONAL_ADMIN_EMAILS)
+            if ADMIN_EMAIL:
+                administradores.add(ADMIN_EMAIL)
+            if email.lower() in administradores:
+                flash("Esta conta é administrativa. Use o login com a senha definida pelo administrador.", "erro")
+                return redirect(url_for("auth.login"))
             idade, sexo = int(dados["idade"]), int(dados["sexo"])
             altura = float(dados["altura"].replace(",", "."))
             if altura > 3:
