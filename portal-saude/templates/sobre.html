@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Sobre{% endblock %}
+{% block content %}
+<h1>Sobre</h1>
+<section class="card"><h2>Missão</h2><p>Facilitar o acompanhamento de saúde, composição corporal e metas, com evolução visível em gráficos e fotos.</p></section>
+<h2>Equipe</h2>
+<div class="grade">{% for n in equipe %}
+  <div class="card centro"><div class="avatar">{{ (n.split()|map('first')|join(''))[:2]|upper }}</div><strong>{{ n }}</strong></div>
+{% endfor %}</div>
+<p class="mudo">Aviso: as estimativas são informativas e não substituem avaliação profissional.</p>
+{% endblock %}

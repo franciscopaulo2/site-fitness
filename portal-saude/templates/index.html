@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="banner">
+  <h1>Portal Saúde &amp; Bem-Estar</h1>
+  <p>Acompanhe sua composição corporal, defina metas e veja sua evolução em gráficos e fotos.</p>
+  {% if not usuario_sessao %}<a class="btn claro" href="{{ url_for('auth.register') }}">Criar conta grátis</a>{% endif %}
+</section>
+{% if erro %}<div class="alerta erro">{{ erro }}</div>{% endif %}
+<div class="grade">
+  <form class="card" method="post" action="{{ url_for('public.calcular') }}">
+    <h2>Calculadora rápida</h2>
+    <p class="mudo">IMC e % de gordura. Nada é salvo.</p>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Peso (kg) <input type="number" step="0.1" name="peso" value="{{ entrada.peso if entrada }}" required></label>
+    <label>Altura (m) <input type="number" step="0.01" name="altura" value="{{ entrada.altura if entrada }}" required></label>
+    <label>Idade <input type="number" name="idade" value="{{ entrada.idade if entrada }}" required></label>
+    <label>Sexo <select name="sexo" required>
+      <option value="1" {{ 'selected' if entrada and entrada.sexo == 1 }}>Masculino</option>
+      <option value="0" {{ 'selected' if entrada and entrada.sexo == 0 }}>Feminino</option></select></label>
+    <button class="btn">Calcular</button>
+  </form>
+  {% if resultado %}
+  <section class="card">
+    <h2>Resultado</h2>
+    <p class="grande">{{ resultado.imc }}</p><span class="badge">{{ resultado.classificacao_imc }}</span>
+    <p>Peso ideal: {{ resultado.peso_ideal[0] }} – {{ resultado.peso_ideal[1] }} kg</p>
+    <p>% de gordura (Deurenberg): <strong>{{ resultado.percentual_gordura }}%</strong> · {{ resultado.classificacao_gordura }}</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

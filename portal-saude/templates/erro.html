@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Erro {{ codigo }}{% endblock %}
+{% block content %}
+<section class="card estreito"><h1>{{ codigo }}</h1><p>{{ msg }}</p>
+  <a class="btn" href="{{ url_for('auth.login') if codigo == 401 else url_for('public.index') }}">{{ 'Ir para o login' if codigo == 401 else 'Voltar ao início' }}</a>
+</section>
+{% endblock %}

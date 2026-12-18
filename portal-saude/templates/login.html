@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<form class="card estreito" method="post" action="{{ url_for('auth.login') }}">
+  <h1>Entrar</h1>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>E-mail <input type="email" name="email" value="{{ email }}" required autofocus></label>
+  <label>Senha
+    <span class="senha"><input type="password" id="senha" name="senha" required>
+      <button type="button" id="olho" aria-label="Mostrar ou ocultar senha">👁</button></span></label>
+  <p id="caps" class="alerta aviso" hidden>⚠ Caps Lock ativado</p>
+  <button class="btn">Entrar</button>
+  <p class="mudo">Não tem conta? <a href="{{ url_for('auth.register') }}">Cadastre-se</a></p>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

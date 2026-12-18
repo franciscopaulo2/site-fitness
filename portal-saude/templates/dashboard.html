@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Painel{% endblock %}
+{% block content %}
+<h1>Olá, {{ usuario.nome.split()[0] }}</h1>
+<div class="grade">
+  <form class="card" method="post" action="{{ url_for('user.novo_historico') }}" enctype="multipart/form-data">
+    <h2>Nova medição</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Periodicidade <select name="periodicidade">{% for p in periodicidades %}<option value="{{ p }}">{{ p|capitalize }}</option>{% endfor %}</select></label>
+    <label>Peso (kg) <input type="number" step="0.1" name="peso" required></label>
+    <label>Foto corporal (obrigatória) <input type="file" name="foto" accept=".jpg,.jpeg,.png,.webp" required></label>
+    <label>Observações <input name="observacoes" maxlength="200"></label>
+    <button class="btn">Registrar</button>
+    <p class="mudo">Altura, idade e sexo vêm do seu perfil.</p>
+  </form>
+  <section class="card">
+    <h2>Metas</h2>
+    <form method="post" action="{{ url_for('user.nova_meta') }}" class="linha">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input name="titulo" placeholder="Ex.: Atingir 18% de gordura" required>
+      <select name="tipo"><option value="gordura">% gordura</option><option value="peso">Peso (kg)</option></select>
+      <input type="number" step="0.1" name="valor_alvo" placeholder="Alvo" required>
+      <input type="date" name="prazo">
+      <button class="btn">Adicionar</button>
+    </form>
+    <ul class="metas">{% for m in metas %}
+      <li class="{{ 'ok' if m.concluida }}">
+        <span>{{ m.titulo }} · alvo {{ m.valor_alvo }}{{ '%' if m.get('tipo', 'gordura') == 'gordura' else ' kg' }}{% if m.prazo %} · até {{ m.prazo }}{% endif %}</span>
+        <form method="post" action="{{ url_for('user.alternar_meta', meta_id=m.meta_id) }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="link">{{ 'Reabrir' if m.concluida else 'Concluir' }}</button></form>
+      </li>{% else %}<li class="mudo">Nenhuma meta ainda.</li>{% endfor %}</ul>
+  </section>
+</div>
+
+<section class="card">
+  <div class="linha"><h2>Evolução × metas</h2>
+    <select id="filtro"><option value="">Todas as periodicidades</option>{% for p in periodicidades %}<option value="{{ p }}">{{ p|capitalize }}</option>{% endfor %}</select></div>
+  {% if historico %}<div class="grafico"><canvas id="grafico"></canvas></div>
+  {% else %}<p class="mudo">Registre sua primeira medição para ver o gráfico.</p>{% endif %}
+</section>
+
+<h2>Linha do tempo fotográfica</h2>
+<div class="grade">
+  {% for r in historico %}
+  <figure class="card foto">
+    <img src="{{ url_for('static', filename=r.url_foto) }}" alt="Foto de {{ r.data_registro[:10] }}"
+         onerror="this.src='/static/images/default_avatar.png'">
+    <figcaption>
+      <strong>{{ r.data_registro[:10] }}</strong> · {{ r.periodicidade }}<br>
+      Peso {{ r.peso }} kg · IMC {{ r.imc }} ({{ r.classificacao_imc }})<br>
+      Gordura {{ r.percentual_gordura }}% ({{ r.classificacao_gordura }})
+      {% if r.observacoes %}<br><em>{{ r.observacoes }}</em>{% endif %}
+    </figcaption>
+  </figure>
+  {% else %}<p class="mudo">Sem registros ainda.</p>{% endfor %}
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script>window.DADOS_GRAFICO = {{ grafico|tojson }};</script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}
